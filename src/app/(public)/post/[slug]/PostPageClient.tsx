@@ -19,7 +19,7 @@ interface Post {
   isFeatured: boolean;
   publishedAt: string | null;
   createdAt: string;
-  category: { id: string; name: string; slug: string };
+  category: { id: string; name: string; slug: string } | null;
   tags: Array<{ tag: { id: string; name: string; slug: string } }>;
 }
 
@@ -32,7 +32,7 @@ interface RelatedPost {
   isFeatured: boolean;
   publishedAt: string | null;
   createdAt: string;
-  category: { name: string; slug: string };
+  category: { name: string; slug: string } | null;
 }
 
 // Detect embeddable URLs and return an iframe src
@@ -179,7 +179,11 @@ export default function PostPageClient({ post, related }: { post: Post; related:
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: '#999', marginBottom: 20, flexWrap: 'wrap' }}>
           <Link href="/" style={{ color: '#8B5CF6', fontWeight: 600 }}>Home</Link>
           <span>›</span>
-          <Link href={`/category/${post.category.slug}`} style={{ color: '#8B5CF6', fontWeight: 600 }}>{post.category.name}</Link>
+          {post.category ? (
+            <Link href={`/category/${post.category.slug}`} style={{ color: '#8B5CF6', fontWeight: 600 }}>{post.category.name}</Link>
+          ) : (
+            <span style={{ color: '#8B5CF6', fontWeight: 600 }}>Group</span>
+          )}
           <span>›</span>
           <span style={{ color: '#666' }}>{post.title.substring(0, 55)}{post.title.length > 55 ? '…' : ''}</span>
         </div>
@@ -250,10 +254,16 @@ export default function PostPageClient({ post, related }: { post: Post; related:
 
               {/* Category pill + Featured badge */}
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
-                <Link href={`/category/${post.category.slug}`}
-                  style={{ display: 'inline-block', background: 'rgba(139,92,246,0.1)', color: '#8B5CF6', fontSize: 12, fontWeight: 700, padding: '4px 13px', borderRadius: 20, textDecoration: 'none' }}>
-                  {post.category.name}
-                </Link>
+                {post.category ? (
+                  <Link href={`/category/${post.category.slug}`}
+                    style={{ display: 'inline-block', background: 'rgba(139,92,246,0.1)', color: '#8B5CF6', fontSize: 12, fontWeight: 700, padding: '4px 13px', borderRadius: 20, textDecoration: 'none' }}>
+                    {post.category.name}
+                  </Link>
+                ) : (
+                  <span style={{ display: 'inline-block', background: 'rgba(139,92,246,0.1)', color: '#8B5CF6', fontSize: 12, fontWeight: 700, padding: '4px 13px', borderRadius: 20 }}>
+                    Group Video
+                  </span>
+                )}
                 {post.isFeatured && (
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: 'rgba(236,72,153,0.1)', color: '#EC4899', fontSize: 12, fontWeight: 700, padding: '4px 12px', borderRadius: 20 }}>
                     ⭐ Featured
@@ -365,11 +375,13 @@ export default function PostPageClient({ post, related }: { post: Post; related:
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 20 }}>
               <div style={{ width: 4, height: 24, background: 'linear-gradient(180deg, #EC4899, #8B5CF6)', borderRadius: 2 }} />
               <h2 style={{ fontSize: 20, fontWeight: 900, color: '#111' }}>More Like This</h2>
-              <Link href={`/category/${post.category.slug}`}
-                style={{ marginLeft: 'auto', fontSize: 13, fontWeight: 700, color: '#8B5CF6', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 4 }}>
-                View all in {post.category.name}
+              {post.category && (
+                <Link href={`/category/${post.category.slug}`}
+                  style={{ marginLeft: 'auto', fontSize: 13, fontWeight: 700, color: '#8B5CF6', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 4 }}>
+                  View all in {post.category.name}
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="9 18 15 12 9 6"/></svg>
               </Link>
+              )}
             </div>
             <PostGrid posts={related} columns={4} />
           </div>
