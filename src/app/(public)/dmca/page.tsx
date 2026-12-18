@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 
-export const metadata: Metadata = { title: 'DMCA – NotFans' };
+export const metadata: Metadata = { title: 'DMCA – LeakFans' };
 
 export default function DmcaPage() {
   return (
@@ -28,7 +28,7 @@ export default function DmcaPage() {
 
           <div style={{ border: '1.5px solid #111', borderRadius: 10, padding: '20px 24px' }}>
             <p style={{ fontSize: 14, color: '#444', lineHeight: 1.75, margin: 0 }}>
-              NotFans respects intellectual property rights. We comply with the Digital Millennium Copyright Act (DMCA) and respond promptly to valid takedown notices.
+              LeakFans respects intellectual property rights. We comply with the Digital Millennium Copyright Act (DMCA) and respond promptly to valid takedown notices.
             </p>
           </div>
 
@@ -36,8 +36,8 @@ export default function DmcaPage() {
             <h2 style={{ fontSize: 15, fontWeight: 800, color: '#111', marginBottom: 12 }}>How to File a DMCA Takedown</h2>
             <p style={{ fontSize: 14, color: '#444', lineHeight: 1.75, marginBottom: 12 }}>
               Send an email to{' '}
-              <a href="mailto:dmca@notfans.com" style={{ color: '#111', fontWeight: 700, textDecoration: 'underline' }}>
-                dmca@notfans.com
+              <a href="mailto:dmca@LeakFans.com" style={{ color: '#111', fontWeight: 700, textDecoration: 'underline' }}>
+                dmca@LeakFans.com
               </a>{' '}
               with the following information:
             </p>
@@ -69,8 +69,8 @@ export default function DmcaPage() {
             <h2 style={{ fontSize: 15, fontWeight: 800, color: '#e50935', marginBottom: 10 }}>Non-Consensual Content</h2>
             <p style={{ fontSize: 14, color: '#444', lineHeight: 1.75, margin: 0 }}>
               We have zero tolerance for non-consensual intimate imagery. If you are depicted in content on this site without your consent, contact us immediately at{' '}
-              <a href="mailto:dmca@notfans.com" style={{ color: '#e50935', fontWeight: 700, textDecoration: 'underline' }}>
-                dmca@notfans.com
+              <a href="mailto:dmca@LeakFans.com" style={{ color: '#e50935', fontWeight: 700, textDecoration: 'underline' }}>
+                dmca@LeakFans.com
               </a>
               . We will remove such content within 2 hours of verification.
             </p>

@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const cat = await prisma.category.findUnique({ where: { slug } });
   if (!cat) return { title: 'Category Not Found' };
-  return { title: `${cat.name} – NotFans`, description: cat.description || `Browse ${cat.name} posts` };
+  return { title: `${cat.name} – LeakFans`, description: cat.description || `Browse ${cat.name} posts` };
 }
 
 export default async function CategoryPage({ params, searchParams }: Props) {

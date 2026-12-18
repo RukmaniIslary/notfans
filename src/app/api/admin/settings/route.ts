@@ -3,14 +3,14 @@ import { prisma } from '@/lib/db/prisma';
 import { getSessionFromRequest } from '@/lib/auth/session';
 
 const DEFAULTS: Record<string, string> = {
-  site_title: 'NotFans',
+  site_title: 'LeakFans',
   site_tagline: 'Trending Adult Media Directory',
-  site_description: 'NotFans – the premier 18+ adult media directory. Browse trending and latest viral content.',
-  site_url: 'https://notfans.com',
-  contact_email: 'contact@notfans.com',
-  dmca_email: 'dmca@notfans.com',
+  site_description: 'LeakFans – the premier 18+ adult media directory. Browse trending and latest viral content.',
+  site_url: 'https://LeakFans.com',
+  contact_email: 'contact@LeakFans.com',
+  dmca_email: 'dmca@LeakFans.com',
   posts_per_page: '24',
-  hero_title: 'NotFans',
+  hero_title: 'LeakFans',
   hero_subtitle: 'Discover the hottest trending viral content. Updated daily.',
   maintenance_mode: 'false',
 };

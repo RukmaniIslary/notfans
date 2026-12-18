@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-export const metadata = { title: '404 – Page Not Found | NotFans' };
+export const metadata = { title: '404 – Page Not Found | LeakFans' };
 
 export default function NotFound() {
   return (

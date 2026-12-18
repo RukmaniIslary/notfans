@@ -4,15 +4,15 @@ import AgeGate from '@/components/layout/AgeGate';
 
 export const metadata: Metadata = {
   title: {
-    default: 'NotFans – Trending Adult Media Directory',
-    template: '%s | NotFans',
+    default: 'LeakFans – Trending Adult Media Directory',
+    template: '%s | LeakFans',
   },
   description:
-    'NotFans – the premier 18+ adult media directory. Browse trending and latest viral content. Adults only.',
+    'LeakFans – the premier 18+ adult media directory. Browse trending and latest viral content. Adults only.',
   robots: { index: true, follow: true },
   openGraph: {
     type: 'website',
-    siteName: 'NotFans',
+    siteName: 'LeakFans',
   },
   icons: {
     icon: '/favicon.svg',

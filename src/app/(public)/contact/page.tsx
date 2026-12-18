@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 
-export const metadata: Metadata = { title: 'Contact – NotFans' };
+export const metadata: Metadata = { title: 'Contact – LeakFans' };
 
 export default function ContactPage() {
   return (
@@ -25,14 +25,14 @@ export default function ContactPage() {
               <h2 style={{ fontSize: 15, fontWeight: 800, color: '#111', marginBottom: 8 }}>Email</h2>
               <p style={{ fontSize: 14, color: '#444', lineHeight: 1.7, marginBottom: 4 }}>
                 DMCA & legal:{' '}
-                <a href="mailto:dmca@notfans.com" style={{ color: '#111', fontWeight: 700, textDecoration: 'underline' }}>
-                  dmca@notfans.com
+                <a href="mailto:dmca@LeakFans.com" style={{ color: '#111', fontWeight: 700, textDecoration: 'underline' }}>
+                  dmca@LeakFans.com
                 </a>
               </p>
               <p style={{ fontSize: 14, color: '#444', lineHeight: 1.7 }}>
                 General:{' '}
-                <a href="mailto:contact@notfans.com" style={{ color: '#111', fontWeight: 700, textDecoration: 'underline' }}>
-                  contact@notfans.com
+                <a href="mailto:contact@LeakFans.com" style={{ color: '#111', fontWeight: 700, textDecoration: 'underline' }}>
+                  contact@LeakFans.com
                 </a>
               </p>
             </div>

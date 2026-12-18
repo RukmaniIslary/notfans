@@ -45,7 +45,7 @@ export default function Header() {
           </div>
           <div style={{ lineHeight: 1.1 }}>
             <div style={{ fontWeight: 900, fontSize: 16 }}>
-              <span style={{ background: 'linear-gradient(90deg, #EC4899, #8B5CF6)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>Not</span>
+              <span style={{ background: 'linear-gradient(90deg, #EC4899, #8B5CF6)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>Leak</span>
               <span style={{ color: '#111' }}>Fans</span>
             </div>
             <div style={{ fontSize: 10, color: '#999', letterSpacing: 1, textTransform: 'uppercase' }}>18+ Directory</div>
