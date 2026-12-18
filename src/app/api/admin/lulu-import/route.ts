@@ -2,11 +2,10 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db/prisma';
 import { getSessionFromRequest } from '@/lib/auth/session';
 import { generateShortId } from '@/lib/utils/shortId';
+import { PostStatus } from '@prisma/client';
 
 const LPLAYGO_API_KEY = process.env.LPLAYGO_API_KEY || '';
 
-// Known LuluStream API domains — used as fallback for Import All
-// The URL-based import detects the domain automatically from the pasted URL
 const LULU_DEFAULT_API_HOST = process.env.LULU_API_HOST || 'lplaygo.com';
 
 function getLuluApiBase(host: string) {
@@ -35,7 +34,6 @@ function extractFileCode(raw: string): string {
   }
 }
 
-// Extract host from URL, fallback to default
 function extractHost(url: string): string {
   try {
     return new URL(url).hostname.replace('www.', '');
@@ -44,12 +42,8 @@ function extractHost(url: string): string {
   }
 }
 
-// No domain whitelist — accept any host that responds to the LuluStream API
 function isLuluUrl(url: string): boolean {
-  try {
-    new URL(url);
-    return true; // accept anything, API call will fail if not LuluStream
-  } catch { return false; }
+  try { new URL(url); return true; } catch { return false; }
 }
 
 function cleanTitle(t: string) {
@@ -57,7 +51,6 @@ function cleanTitle(t: string) {
     .replace(/&#40;/g, '(').replace(/&#41;/g, ')').replace(/&amp;/g, '&').trim();
 }
 
-// Fetch single file info using the domain from the URL itself
 async function fetchFileInfo(fileCode: string, host: string): Promise<{ title: string; thumbnail: string; url: string }> {
   const apiBase = getLuluApiBase(host);
   const res = await fetch(`${apiBase}/file/info?file_code=${fileCode}&key=${LPLAYGO_API_KEY}`, {
@@ -74,6 +67,28 @@ async function fetchFileInfo(fileCode: string, host: string): Promise<{ title: s
   return { title, thumbnail, url: `https://${host}/${fileCode}` };
 }
 
+function buildPostData(
+  title: string, slug: string, thumbnail: string, url: string,
+  categoryId: string | null, forumId: string | null,
+  status: string
+) {
+  const pub = (status || 'PUBLISHED') === 'PUBLISHED';
+  const postStatus = (status === 'DRAFT' ? PostStatus.DRAFT : PostStatus.PUBLISHED);
+  return {
+    title,
+    slug,
+    shortId: generateShortId(),
+    thumbnailUrl: thumbnail,
+    externalUrl: url,
+    categoryId: categoryId || null,
+    forumId: forumId || null,
+    isFeatured: false,
+    status: postStatus,
+    publishedAt: pub ? new Date() : null,
+    description: null,
+  };
+}
+
 // ── POST ──
 export async function POST(req: NextRequest) {
   const session = await getSessionFromRequest(req);
@@ -81,8 +96,12 @@ export async function POST(req: NextRequest) {
   if (!LPLAYGO_API_KEY) return NextResponse.json({ error: 'LPLAYGO_API_KEY not configured in Vercel environment variables.' }, { status: 500 });
 
   const body = await req.json();
-  const { categoryId, status } = body;
-  if (!categoryId) return NextResponse.json({ error: 'Category is required' }, { status: 400 });
+  const { categoryId, forumId, status } = body;
+
+  // Must have either categoryId or forumId
+  if (!categoryId && !forumId) {
+    return NextResponse.json({ error: 'Select a category or a forum board' }, { status: 400 });
+  }
 
   type FileEntry = { file_code: string; title: string; thumbnail: string; link: string };
   type Result = { url: string; success: boolean; title?: string; error?: string };
@@ -120,16 +139,14 @@ export async function POST(req: NextRequest) {
         const existing = await prisma.post.findFirst({ where: { externalUrl: url } });
         if (existing) { results.push({ url, success: false, title, error: 'Already imported' }); continue; }
         const slug = await uniqueSlug(generateSlug(title));
-        await prisma.post.create({
-          data: { title, slug, shortId: generateShortId(), thumbnailUrl: thumbnail, externalUrl: url, categoryId, isFeatured: false, status: status || 'PUBLISHED', publishedAt: (status || 'PUBLISHED') === 'PUBLISHED' ? new Date() : null, description: null },
-        });
+        await prisma.post.create({ data: buildPostData(title, slug, thumbnail, url, categoryId || null, forumId || null, status) });
         results.push({ url, success: true, title });
       } catch (err: unknown) {
         results.push({ url, success: false, title, error: err instanceof Error ? err.message : 'Unknown error' });
       }
     }
   } else {
-    // ── MODE 2: URL list — detect host from each URL ──
+    // ── MODE 2: URL list ──
     const urls: string[] = body.urls || [];
     if (!urls.length) return NextResponse.json({ error: 'No URLs provided' }, { status: 400 });
     if (urls.length > 100) return NextResponse.json({ error: 'Max 100 URLs at once' }, { status: 400 });
@@ -147,9 +164,7 @@ export async function POST(req: NextRequest) {
         const existing = await prisma.post.findFirst({ where: { externalUrl: url } });
         if (existing) { results.push({ url, success: false, title, error: 'Already imported' }); continue; }
         const slug = await uniqueSlug(generateSlug(title));
-        await prisma.post.create({
-          data: { title, slug, shortId: generateShortId(), thumbnailUrl: thumbnail, externalUrl: url, categoryId, isFeatured: false, status: status || 'PUBLISHED', publishedAt: (status || 'PUBLISHED') === 'PUBLISHED' ? new Date() : null, description: null },
-        });
+        await prisma.post.create({ data: buildPostData(title, slug, thumbnail, url, categoryId || null, forumId || null, status) });
         results.push({ url, success: true, title });
       } catch (err: unknown) {
         results.push({ url: `${host}/${code}`, success: false, error: err instanceof Error ? err.message : 'Unknown error' });
@@ -159,6 +174,13 @@ export async function POST(req: NextRequest) {
 
   const succeeded = results.filter(r => r.success).length;
   if (succeeded > 0) {
+    // Update forum postCount if importing to forum
+    if (forumId) {
+      await prisma.forum.update({
+        where: { id: forumId },
+        data: { postCount: { increment: succeeded } },
+      });
+    }
     await prisma.adminActivityLog.create({
       data: { adminId: session.adminId, action: 'BULK_CREATE_POSTS', details: `LuluStream import: ${succeeded}/${results.length} posts created` },
     });
@@ -187,4 +209,3 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ configured: true, valid: false, error: 'Could not reach LuluStream API' });
   }
 }
-

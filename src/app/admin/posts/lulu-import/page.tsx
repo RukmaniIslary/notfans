@@ -8,9 +8,13 @@ export default async function LuluImportPage() {
   const session = await getSession();
   if (!session) redirect('/admin/login');
 
-  const categories = await prisma.category.findMany({
-    orderBy: [{ order: 'asc' }, { name: 'asc' }],
-  });
+  const [categories, forumGroups] = await Promise.all([
+    prisma.category.findMany({ orderBy: [{ order: 'asc' }, { name: 'asc' }] }),
+    prisma.forumGroup.findMany({
+      orderBy: { order: 'asc' },
+      include: { forums: { orderBy: { order: 'asc' } } },
+    }),
+  ]);
 
   return (
     <div style={{ background: '#f8f9fa', minHeight: '100vh' }}>
@@ -24,7 +28,10 @@ export default async function LuluImportPage() {
             Paste LuluStream URLs — titles and thumbnails are fetched automatically.
           </p>
         </div>
-        <LuluImportClient categories={JSON.parse(JSON.stringify(categories))} />
+        <LuluImportClient
+          categories={JSON.parse(JSON.stringify(categories))}
+          forumGroups={JSON.parse(JSON.stringify(forumGroups))}
+        />
       </main>
       <style>{`@media (max-width: 768px) { .admin-main { margin-left: 0 !important; padding-top: 72px !important; } }`}</style>
     </div>

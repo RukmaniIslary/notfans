@@ -18,7 +18,7 @@ export default async function AdminAnalyticsPage() {
     prisma.postView.count({ where: { createdAt: { gte: sevenDaysAgo } } }),
     prisma.externalLinkClick.count({ where: { createdAt: { gte: sevenDaysAgo } } }),
     prisma.postView.count({ where: { createdAt: { gte: thirtyDaysAgo } } }),
-    prisma.post.findMany({ where: { status: 'PUBLISHED' }, orderBy: { views: 'desc' }, take: 10, select: { id: true, title: true, slug: true, shortId: true, views: true, clicks: true, thumbnailUrl: true, category: { select: { name: true } } } }),
+    prisma.post.findMany({ where: { status: 'PUBLISHED' }, orderBy: { views: 'desc' }, take: 10, select: { id: true, title: true, slug: true, shortId: true, views: true, clicks: true, thumbnailUrl: true, category: { select: { name: true } }, forum: { select: { name: true } } } }),
   ]);
 
   const stats = [
@@ -63,7 +63,7 @@ export default async function AdminAnalyticsPage() {
                 <Link href={`/p/${post.shortId}`} target="_blank" style={{ fontSize: 13, fontWeight: 600, color: '#1a1a2e', textDecoration: 'none', display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {post.title}
                 </Link>
-                <span style={{ fontSize: 11, color: '#94a3b8' }}>{post.category.name}</span>
+                <span style={{ fontSize: 11, color: '#94a3b8' }}>{post.category?.name ?? post.forum?.name ?? '—'}</span>
               </div>
               <div style={{ display: 'flex', gap: 16, fontSize: 12, flexShrink: 0 }}>
                 <span style={{ color: '#3b82f6', fontWeight: 600 }}>{post.views.toLocaleString()} views</span>

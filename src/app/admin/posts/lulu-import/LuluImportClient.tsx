@@ -4,13 +4,23 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 
 interface Category { id: string; name: string; }
+interface Forum { id: string; name: string; }
+interface ForumGroup { id: string; name: string; forums: Forum[]; }
 interface ImportResult { url: string; success: boolean; title?: string; error?: string; }
 interface ApiStatus { configured: boolean; valid?: boolean; error?: string; email?: string; filesTotal?: number; host?: string; }
 
-export default function LuluImportClient({ categories }: { categories: Category[] }) {
+export default function LuluImportClient({
+  categories,
+  forumGroups,
+}: {
+  categories: Category[];
+  forumGroups: ForumGroup[];
+}) {
   const router = useRouter();
   const [urlText, setUrlText] = useState('');
+  const [destination, setDestination] = useState<'category' | 'forum'>('category');
   const [categoryId, setCategoryId] = useState('');
+  const [forumId, setForumId] = useState('');
   const [status, setStatus] = useState<'PUBLISHED' | 'DRAFT'>('PUBLISHED');
   const [loading, setLoading] = useState(false);
   const [importAllLoading, setImportAllLoading] = useState(false);
@@ -19,7 +29,6 @@ export default function LuluImportClient({ categories }: { categories: Category[
   const [apiStatus, setApiStatus] = useState<ApiStatus | null>(null);
   const [apiChecking, setApiChecking] = useState(true);
 
-  // Check API key on mount
   useEffect(() => {
     fetch('/api/admin/lulu-import')
       .then(r => r.json())
@@ -29,20 +38,28 @@ export default function LuluImportClient({ categories }: { categories: Category[
   }, []);
 
   const urls = urlText.split(/[\n,]+/).map(u => u.trim()).filter(Boolean);
-  // Accept any valid URL — domain detection happens server-side
   const validUrls = urls.filter(u => { try { new URL(u); return true; } catch { return false; } });
   const invalidUrls = urls.filter(u => !validUrls.includes(u));
 
+  const destinationId = destination === 'category' ? categoryId : forumId;
+
   async function runImport(body: object, isAll = false) {
-    if (!categoryId) return;
+    if (!destinationId) return;
     isAll ? setImportAllLoading(true) : setLoading(true);
     setDone(false);
     setResults([]);
 
+    const payload = {
+      ...body,
+      status,
+      categoryId: destination === 'category' ? categoryId : null,
+      forumId: destination === 'forum' ? forumId : null,
+    };
+
     const res = await fetch('/api/admin/lulu-import', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...body, categoryId, status }),
+      body: JSON.stringify(payload),
     });
     const data = await res.json();
 
@@ -116,7 +133,10 @@ export default function LuluImportClient({ categories }: { categories: Category[
   }
 
   const apiOk = apiStatus?.configured && apiStatus?.valid;
-  const canSubmit = apiOk && categoryId;
+  const canSubmit = apiOk && !!destinationId;
+
+  // All forums flat list for the dropdown
+  const allForums = forumGroups.flatMap(g => g.forums.map(f => ({ ...f, groupName: g.name })));
 
   return (
     <div style={{ maxWidth: 700 }}>
@@ -150,20 +170,57 @@ export default function LuluImportClient({ categories }: { categories: Category[
               <div style={{ fontSize: 12, color: '#666', marginTop: 4, lineHeight: 1.6 }}>
                 {apiStatus?.configured
                   ? `Error: ${apiStatus.error}`
-                  : 'Add your LuluStream API key to Vercel:'
+                  : 'Add your LuluStream API key to Vercel environment variables: LPLAYGO_API_KEY'
                 }
-                {!apiStatus?.configured && (
-                  <ol style={{ margin: '6px 0 0', paddingLeft: 18, fontSize: 12, color: '#555' }}>
-                    <li>Go to your LuluStream account → <strong>Account → API</strong> and copy your key</li>
-                    <li>Open <strong>Vercel → Your Project → Settings → Environment Variables</strong></li>
-                    <li>Add: <code style={{ background: '#f0f0f0', padding: '1px 6px', borderRadius: 4 }}>LPLAYGO_API_KEY</code> = your key</li>
-                    <li>Redeploy the project</li>
-                  </ol>
-                )}
               </div>
             </>
           )}
         </div>
+      </div>
+
+      {/* ── Destination toggle: Category vs Forum ── */}
+      <div style={{ background: '#fff', border: '1.5px solid #e8e8e8', borderRadius: 14, padding: '18px 20px', marginBottom: 20 }}>
+        <div style={{ fontSize: 13, fontWeight: 700, color: '#555', textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: 12 }}>
+          Where to post these videos?
+        </div>
+        <div style={{ display: 'flex', gap: 10, marginBottom: 16 }}>
+          {(['category', 'forum'] as const).map(d => (
+            <button key={d} onClick={() => setDestination(d)} style={{
+              flex: 1, padding: '11px', borderRadius: 10,
+              border: `1.5px solid ${destination === d ? '#8B5CF6' : '#e0e0e0'}`,
+              background: destination === d ? 'rgba(139,92,246,0.08)' : '#fff',
+              color: destination === d ? '#6D28D9' : '#888',
+              fontSize: 14, fontWeight: 700, cursor: 'pointer',
+            }}>
+              {d === 'category' ? '📂 Category' : '🎬 Forum Board'}
+            </button>
+          ))}
+        </div>
+
+        {destination === 'category' ? (
+          <select value={categoryId} onChange={e => setCategoryId(e.target.value)}
+            style={{ width: '100%', padding: '10px 12px', borderRadius: 9, border: '1.5px solid #e0e0e0', fontSize: 13, color: '#111', background: '#fff', cursor: 'pointer', outline: 'none' }}>
+            <option value="">Select category...</option>
+            {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+        ) : (
+          <select value={forumId} onChange={e => setForumId(e.target.value)}
+            style={{ width: '100%', padding: '10px 12px', borderRadius: 9, border: '1.5px solid #e0e0e0', fontSize: 13, color: '#111', background: '#fff', cursor: 'pointer', outline: 'none' }}>
+            <option value="">Select forum board...</option>
+            {allForums.length === 0
+              ? <option disabled>No forum boards yet — create one in Forums admin</option>
+              : allForums.map(f => (
+                <option key={f.id} value={f.id}>{f.groupName} › {f.name}</option>
+              ))
+            }
+          </select>
+        )}
+
+        {!destinationId && (
+          <div style={{ fontSize: 12, color: '#f59e0b', fontWeight: 600, marginTop: 8 }}>
+            ⚠ Select a {destination} above first
+          </div>
+        )}
       </div>
 
       {/* ── Import All button ── */}
@@ -173,7 +230,7 @@ export default function LuluImportClient({ categories }: { categories: Category[
             <div>
               <div style={{ fontSize: 15, fontWeight: 800, color: '#6D28D9', marginBottom: 3 }}>⚡ Import All Videos</div>
               <div style={{ fontSize: 13, color: '#666' }}>
-                Automatically imports every video from your LuluStream account.
+                Imports every video from your LuluStream account.
                 {apiStatus?.filesTotal ? ` (${apiStatus.filesTotal?.toLocaleString()} files found)` : ''}
               </div>
             </div>
@@ -195,7 +252,6 @@ export default function LuluImportClient({ categories }: { categories: Category[
               ) : 'Import All'}
             </button>
           </div>
-          {!categoryId && <div style={{ fontSize: 12, color: '#f59e0b', fontWeight: 600, marginTop: 8 }}>⚠ Select a category below first</div>}
         </div>
       )}
 
@@ -217,7 +273,7 @@ export default function LuluImportClient({ categories }: { categories: Category[
           <textarea
             value={urlText}
             onChange={e => setUrlText(e.target.value)}
-            placeholder={`https://newdomain.com/abc123\nhttps://luluvdo.com/v/def456\nhttps://lplaygo.com/xyz789`}
+            placeholder={`https://lulustream.com/abc123\nhttps://luluvdo.com/v/def456`}
             rows={8}
             style={{
               width: '100%', padding: '12px 14px', borderRadius: 10,
@@ -228,40 +284,23 @@ export default function LuluImportClient({ categories }: { categories: Category[
             onFocus={e => (e.target.style.borderColor = '#8B5CF6')}
             onBlur={e => (e.target.style.borderColor = '#e0e0e0')}
           />
-          {invalidUrls.length > 0 && (
-            <div style={{ marginTop: 6, fontSize: 12, color: '#f59e0b', fontWeight: 600 }}>
-              ⚠ Invalid URLs (skipped): {invalidUrls.slice(0, 3).join(', ')}{invalidUrls.length > 3 ? ` +${invalidUrls.length - 3} more` : ''}
-            </div>
-          )}
         </div>
 
-        {/* Category + status */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 20 }}>
-          <div>
-            <label style={{ fontSize: 12, fontWeight: 700, color: '#555', display: 'block', marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.8 }}>Category *</label>
-            <select value={categoryId} onChange={e => setCategoryId(e.target.value)}
-              style={{ width: '100%', padding: '10px 12px', borderRadius: 9, border: '1.5px solid #e0e0e0', fontSize: 13, color: '#111', background: '#fff', cursor: 'pointer', outline: 'none' }}
-              onFocus={e => (e.target.style.borderColor = '#8B5CF6')}
-              onBlur={e => (e.target.style.borderColor = '#e0e0e0')}>
-              <option value="">Select category...</option>
-              {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
-          </div>
-          <div>
-            <label style={{ fontSize: 12, fontWeight: 700, color: '#555', display: 'block', marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.8 }}>Publish as</label>
-            <div style={{ display: 'flex', gap: 8 }}>
-              {(['PUBLISHED', 'DRAFT'] as const).map(s => (
-                <button key={s} onClick={() => setStatus(s)} style={{
-                  flex: 1, padding: '10px 8px', borderRadius: 9,
-                  border: `1.5px solid ${status === s ? '#8B5CF6' : '#e0e0e0'}`,
-                  background: status === s ? 'rgba(139,92,246,0.08)' : '#fff',
-                  color: status === s ? '#6D28D9' : '#888',
-                  fontSize: 13, fontWeight: 700, cursor: 'pointer',
-                }}>
-                  {s === 'PUBLISHED' ? '🌐 Publish' : '📝 Draft'}
-                </button>
-              ))}
-            </div>
+        {/* Publish status */}
+        <div style={{ marginBottom: 20 }}>
+          <label style={{ fontSize: 12, fontWeight: 700, color: '#555', display: 'block', marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.8 }}>Publish as</label>
+          <div style={{ display: 'flex', gap: 8 }}>
+            {(['PUBLISHED', 'DRAFT'] as const).map(s => (
+              <button key={s} onClick={() => setStatus(s)} style={{
+                flex: 1, padding: '10px 8px', borderRadius: 9,
+                border: `1.5px solid ${status === s ? '#8B5CF6' : '#e0e0e0'}`,
+                background: status === s ? 'rgba(139,92,246,0.08)' : '#fff',
+                color: status === s ? '#6D28D9' : '#888',
+                fontSize: 13, fontWeight: 700, cursor: 'pointer',
+              }}>
+                {s === 'PUBLISHED' ? '🌐 Publish' : '📝 Draft'}
+              </button>
+            ))}
           </div>
         </div>
 
