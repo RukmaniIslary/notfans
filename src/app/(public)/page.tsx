@@ -2,6 +2,7 @@ import { prisma } from '@/lib/db/prisma';
 import PostGrid from '@/components/posts/PostGrid';
 import CategoryCards from '@/components/posts/CategoryCards';
 import HeroStripes from '@/components/ui/HeroStripes';
+import HeroSearch from '@/components/ui/HeroSearch';
 import Link from 'next/link';
 
 export const revalidate = 60;
@@ -79,6 +80,9 @@ export default async function HomePage() {
           <p style={{ fontSize: 16, color: '#94a3b8', maxWidth: 480, margin: '0 auto 32px', lineHeight: 1.7 }}>
             Discover the hottest trending viral content. Updated daily.
           </p>
+          <div style={{ marginBottom: 32 }}>
+            <HeroSearch />
+          </div>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap', marginBottom: 56 }}>
             <Link href="/trending" className="btn-primary">View Trending</Link>
             <Link href="/latest" className="btn-outline" style={{ color: '#fff', borderColor: 'rgba(255,255,255,0.3)' }}>Latest Posts</Link>
