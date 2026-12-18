@@ -9,7 +9,7 @@ interface Post {
   id: string; title: string; slug: string; shortId: string; status: string;
   views: number; clicks: number; isFeatured: boolean;
   createdAt: string; thumbnailUrl: string;
-  category: { name: string };
+  category: { name: string } | null;
 }
 
 interface Category { id: string; name: string; }
@@ -123,7 +123,7 @@ export default function PostsTableClient({ initialPosts, total, page, pageSize, 
                         </div>
                       </div>
                     </td>
-                    <td>{post.category.name}</td>
+                    <td>{post.category?.name ?? '—'}</td>
                     <td>
                       <span className={`badge ${post.status === 'PUBLISHED' ? 'badge-green' : 'badge-yellow'}`}>
                         {post.status === 'PUBLISHED' ? 'Published' : 'Draft'}
