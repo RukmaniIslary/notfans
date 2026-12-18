@@ -8,7 +8,7 @@ interface Props {
     id: string; title: string; slug: string; thumbnailUrl: string;
     views: number; isFeatured: boolean;
     publishedAt: Date | string | null; createdAt: Date | string;
-    category: { name: string; slug: string };
+    category: { name: string; slug: string } | null;
   };
 }
 
@@ -46,7 +46,7 @@ export default function PostCard({ post }: Props) {
           letterSpacing: 0.3, maxWidth: '65%',
           overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
         }}>
-          {post.category.name}
+          {post.category?.name}
         </span>
 
         {/* View count badge — bottom right */}

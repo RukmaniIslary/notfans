@@ -151,9 +151,7 @@ export default async function HomePage() {
                   ) : (
                     group.forums.map((forum, i) => (
                       <Link key={forum.id} href={`/forums/${forum.slug}`}
-                        style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '14px 18px', borderTop: i === 0 ? 'none' : '1px solid #f0f0f0', textDecoration: 'none', background: 'transparent' }}
-                        onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.background = '#f9f9f9'; }}
-                        onMouseLeave={e => { (e.currentTarget as HTMLAnchorElement).style.background = 'transparent'; }}>
+                        style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '14px 18px', borderTop: i === 0 ? 'none' : '1px solid #f0f0f0', textDecoration: 'none', background: 'transparent' }}>
                         <div style={{ width: 54, height: 54, flexShrink: 0, borderRadius: 8, overflow: 'hidden', background: '#f0f0f0', border: '1px solid #e0e0e0' }}>
                           {forum.imageUrl
                             ? <img src={forum.imageUrl} alt={forum.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />

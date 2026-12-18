@@ -11,7 +11,7 @@ interface Post {
   isFeatured: boolean;
   publishedAt: Date | string | null;
   createdAt: Date | string;
-  category: { name: string; slug: string };
+  category: { name: string; slug: string } | null;
 }
 
 export default function PostGrid({ posts, columns = 3 }: { posts: Post[]; columns?: 2 | 3 | 4 }) {
