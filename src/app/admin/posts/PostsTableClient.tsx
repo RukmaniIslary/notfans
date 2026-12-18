@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { formatDate } from '@/lib/utils/date';
@@ -25,6 +25,11 @@ export default function PostsTableClient({ initialPosts, total, page, pageSize, 
   const [deleting, setDeleting] = useState<string | null>(null);
   const router = useRouter();
   const totalPages = Math.ceil(total / pageSize);
+
+  // Sync posts when server re-renders with new page data
+  useEffect(() => {
+    setPosts(initialPosts);
+  }, [initialPosts]);
 
   async function handleDelete(id: string, title: string) {
     if (!confirm(`Delete "${title}"? This cannot be undone.`)) return;
@@ -159,15 +164,27 @@ export default function PostsTableClient({ initialPosts, total, page, pageSize, 
       {/* Pagination */}
       {totalPages > 1 && (
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 20 }}>
-          <Link href={`/admin/posts?page=${page - 1}`}
-            style={{ padding: '8px 16px', borderRadius: 8, border: '1.5px solid #e0e0e0', fontSize: 13, fontWeight: 600, color: page === 1 ? '#ccc' : '#555', pointerEvents: page === 1 ? 'none' : 'auto', background: '#fff' }}>
-            Previous
-          </Link>
+          {page > 1 ? (
+            <Link href={`/admin/posts?page=${page - 1}`}
+              style={{ padding: '8px 16px', borderRadius: 8, border: '1.5px solid #e0e0e0', fontSize: 13, fontWeight: 600, color: '#555', background: '#fff' }}>
+              Previous
+            </Link>
+          ) : (
+            <span style={{ padding: '8px 16px', borderRadius: 8, border: '1.5px solid #e0e0e0', fontSize: 13, fontWeight: 600, color: '#ccc', background: '#fff' }}>
+              Previous
+            </span>
+          )}
           <span style={{ fontSize: 13, color: '#999' }}>Page {page} of {totalPages}</span>
-          <Link href={`/admin/posts?page=${page + 1}`}
-            style={{ padding: '8px 16px', borderRadius: 8, border: '1.5px solid #e0e0e0', fontSize: 13, fontWeight: 600, color: page === totalPages ? '#ccc' : '#555', pointerEvents: page === totalPages ? 'none' : 'auto', background: '#fff' }}>
-            Next
-          </Link>
+          {page < totalPages ? (
+            <Link href={`/admin/posts?page=${page + 1}`}
+              style={{ padding: '8px 16px', borderRadius: 8, border: '1.5px solid #e0e0e0', fontSize: 13, fontWeight: 600, color: '#555', background: '#fff' }}>
+              Next
+            </Link>
+          ) : (
+            <span style={{ padding: '8px 16px', borderRadius: 8, border: '1.5px solid #e0e0e0', fontSize: 13, fontWeight: 600, color: '#ccc', background: '#fff' }}>
+              Next
+            </span>
+          )}
         </div>
       )}
     </div>
