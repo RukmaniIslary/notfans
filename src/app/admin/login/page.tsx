@@ -33,7 +33,7 @@ export default function AdminLoginPage() {
             <span style={{ color: '#fff', fontWeight: 900, fontSize: 16, letterSpacing: .5 }}>DV</span>
           </div>
           <h1 style={{ fontSize: 22, fontWeight: 800, color: '#111', marginBottom: 4 }}>Admin Access</h1>
-          <p style={{ fontSize: 13, color: '#999' }}>MMSVault</p>
+          <p style={{ fontSize: 13, color: '#999' }}>NotFans</p>
         </div>
 
         {/* Card */}

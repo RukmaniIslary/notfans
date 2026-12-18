@@ -43,8 +43,8 @@ export default function AdminSidebar() {
           </div>
           <div style={{ lineHeight: 1.2 }}>
             <div style={{ fontWeight: 900, fontSize: 14 }}>
-              <span style={{ background: 'linear-gradient(90deg,#EC4899,#8B5CF6)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>MMS</span>
-              <span style={{ color: '#111' }}>Vault</span>
+              <span style={{ background: 'linear-gradient(90deg,#EC4899,#8B5CF6)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>Not</span>
+              <span style={{ color: '#111' }}>Fans</span>
             </div>
             <div style={{ fontSize: 10, color: '#999', letterSpacing: 1, textTransform: 'uppercase' }}>Admin Panel</div>
           </div>
@@ -99,8 +99,8 @@ export default function AdminSidebar() {
             </svg>
           </div>
           <span style={{ fontWeight: 900, fontSize: 14 }}>
-            <span style={{ background: 'linear-gradient(90deg,#EC4899,#8B5CF6)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>MMS</span>
-            <span style={{ color: '#111' }}>Vault</span>
+            <span style={{ background: 'linear-gradient(90deg,#EC4899,#8B5CF6)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>Not</span>
+            <span style={{ color: '#111' }}>Fans</span>
           </span>
         </div>
         <button onClick={() => setMobileOpen(!mobileOpen)} style={{ background: 'none', border: 'none', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 4 }}>

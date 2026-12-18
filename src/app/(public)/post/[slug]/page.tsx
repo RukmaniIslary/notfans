@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   return {
     title: post.title,
-    description: post.description || `Watch ${post.title} on MMSVault`,
+    description: post.description || `Watch ${post.title} on NotFans`,
     openGraph: {
       title: post.title,
       description: post.description || undefined,

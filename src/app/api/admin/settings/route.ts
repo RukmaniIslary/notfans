@@ -3,14 +3,14 @@ import { prisma } from '@/lib/db/prisma';
 import { getSessionFromRequest } from '@/lib/auth/session';
 
 const DEFAULTS: Record<string, string> = {
-  site_title: 'MMSVault',
+  site_title: 'NotFans',
   site_tagline: 'Trending Adult Media Directory',
-  site_description: 'MMSVault – the premier 18+ adult media directory. Browse trending and latest viral content.',
-  site_url: 'https://mmsvault.site',
-  contact_email: 'contact@mmsvault.com',
-  dmca_email: 'dmca@mmsvault.com',
+  site_description: 'NotFans – the premier 18+ adult media directory. Browse trending and latest viral content.',
+  site_url: 'https://notfans.com',
+  contact_email: 'contact@notfans.com',
+  dmca_email: 'dmca@notfans.com',
   posts_per_page: '24',
-  hero_title: 'MMSVault',
+  hero_title: 'NotFans',
   hero_subtitle: 'Discover the hottest trending viral content. Updated daily.',
   maintenance_mode: 'false',
 };
