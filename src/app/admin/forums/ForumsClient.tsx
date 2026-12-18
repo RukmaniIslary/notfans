@@ -70,7 +70,7 @@ export default function ForumsClient({ initialGroups }: { initialGroups: Group[]
     setLoading(false);
   }
   async function deleteGroup(id: string) {
-    if (!confirm('Delete this group and ALL its forums?')) return;
+    if (!confirm('Delete this group and ALL its boards?')) return;
     setLoading(true);
     await fetch(`/api/admin/forums/groups/${id}`, { method: 'DELETE' });
     await reload();
@@ -99,7 +99,7 @@ export default function ForumsClient({ initialGroups }: { initialGroups: Group[]
     setLoading(false);
   }
   async function deleteForum(id: string) {
-    if (!confirm('Delete this forum?')) return;
+    if (!confirm('Delete this board?')) return;
     setLoading(true);
     await fetch(`/api/admin/forums/${id}`, { method: 'DELETE' });
     await reload();
@@ -111,11 +111,11 @@ export default function ForumsClient({ initialGroups }: { initialGroups: Group[]
       {error && <div style={{ background: '#fff0f3', border: '1px solid #fecdd3', borderRadius: 8, padding: '10px 16px', marginBottom: 16, fontSize: 13, color: '#e50935' }}>{error}</div>}
 
       <div style={{ marginBottom: 20 }}>
-        <button onClick={openNewGroup} style={btnPrimary}>+ Add Forum Group</button>
+        <button onClick={openNewGroup} style={btnPrimary}>+ Add Group</button>
       </div>
 
       {groups.length === 0 && (
-        <div style={{ textAlign: 'center', padding: '60px 0', color: '#aaa', fontSize: 15 }}>No forum groups yet. Create one above.</div>
+        <div style={{ textAlign: 'center', padding: '60px 0', color: '#aaa', fontSize: 15 }}>No groups yet. Create one above.</div>
       )}
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
@@ -159,7 +159,7 @@ export default function ForumsClient({ initialGroups }: { initialGroups: Group[]
             <div style={{ padding: '10px 18px', borderTop: '1px solid #f0f0f0', background: '#fafafa' }}>
               <button onClick={() => openNewForum(group.id)}
                 style={{ background: 'none', border: 'none', color: '#00aff0', fontSize: 13, fontWeight: 700, cursor: 'pointer', padding: 0 }}>
-                + Add Forum
+                + Add Board
               </button>
             </div>
           </div>
@@ -171,7 +171,7 @@ export default function ForumsClient({ initialGroups }: { initialGroups: Group[]
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.4)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
           <div style={{ background: '#fff', borderRadius: 14, padding: 28, width: '100%', maxWidth: 420, boxShadow: '0 20px 60px rgba(0,0,0,0.15)' }}>
             <h2 style={{ fontSize: 18, fontWeight: 800, marginBottom: 20, color: '#111' }}>
-              {groupModal.editing ? 'Edit Group' : 'New Forum Group'}
+              {groupModal.editing ? 'Edit Group' : 'New Group'}
             </h2>
             <div style={{ marginBottom: 14 }}>
               <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#333', marginBottom: 6 }}>Group Name *</label>
@@ -196,10 +196,10 @@ export default function ForumsClient({ initialGroups }: { initialGroups: Group[]
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.4)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
           <div style={{ background: '#fff', borderRadius: 14, padding: 28, width: '100%', maxWidth: 480, boxShadow: '0 20px 60px rgba(0,0,0,0.15)', maxHeight: '90vh', overflowY: 'auto' }}>
             <h2 style={{ fontSize: 18, fontWeight: 800, marginBottom: 20, color: '#111' }}>
-              {forumModal.editing ? 'Edit Forum' : 'New Forum'}
+              {forumModal.editing ? 'Edit Board' : 'New Board'}
             </h2>
             {[
-              { label: 'Forum Name *', value: forumName, set: setForumName, placeholder: 'e.g. Desi new videoz hd / sd' },
+              { label: 'Board Name *', value: forumName, set: setForumName, placeholder: 'e.g. Mia Khalifa Videos' },
               { label: 'Description', value: forumDesc, set: setForumDesc, placeholder: 'Short description shown below the name' },
               { label: 'Image URL', value: forumImage, set: setForumImage, placeholder: 'https://example.com/image.jpg' },
               { label: 'Post Count', value: forumPostCount, set: setForumPostCount, placeholder: '0', type: 'number' },

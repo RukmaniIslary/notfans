@@ -50,7 +50,7 @@ export default async function ForumBoardPage({ params, searchParams }: Props) {
         <nav style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: '#999', marginBottom: 24, flexWrap: 'wrap' }}>
           <Link href="/" style={{ color: '#8B5CF6', fontWeight: 600 }}>Home</Link>
           <span>›</span>
-          <Link href="/forums" style={{ color: '#8B5CF6', fontWeight: 600 }}>Forums</Link>
+          <Link href="/forums" style={{ color: '#8B5CF6', fontWeight: 600 }}>Groups</Link>
           <span>›</span>
           <span style={{ color: '#333' }}>{forum.name}</span>
         </nav>

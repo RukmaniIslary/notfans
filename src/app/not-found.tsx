@@ -75,7 +75,7 @@ export default function NotFound() {
             {[
               { label: 'Latest', href: '/latest' },
               { label: 'Categories', href: '/#categories' },
-              { label: 'Forums', href: '/forums' },
+              { label: 'Groups', href: '/forums' },
               { label: 'Search', href: '/search' },
             ].map(l => (
               <Link key={l.href} href={l.href} style={{ fontSize: 13, color: '#6b7280', textDecoration: 'none', fontWeight: 600 }}>

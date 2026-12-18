@@ -192,7 +192,7 @@ export default function LuluImportClient({
               color: destination === d ? '#6D28D9' : '#888',
               fontSize: 14, fontWeight: 700, cursor: 'pointer',
             }}>
-              {d === 'category' ? '📂 Category' : '🎬 Forum Board'}
+              {d === 'category' ? '📂 Category' : '🎬 Group'}
             </button>
           ))}
         </div>
@@ -206,9 +206,9 @@ export default function LuluImportClient({
         ) : (
           <select value={forumId} onChange={e => setForumId(e.target.value)}
             style={{ width: '100%', padding: '10px 12px', borderRadius: 9, border: '1.5px solid #e0e0e0', fontSize: 13, color: '#111', background: '#fff', cursor: 'pointer', outline: 'none' }}>
-            <option value="">Select forum board...</option>
+            <option value="">Select group...</option>
             {allForums.length === 0
-              ? <option disabled>No forum boards yet — create one in Forums admin</option>
+              ? <option disabled>No groups yet — create one in Groups admin</option>
               : allForums.map(f => (
                 <option key={f.id} value={f.id}>{f.groupName} › {f.name}</option>
               ))

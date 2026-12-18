@@ -12,7 +12,7 @@ const navItems = [
   { label: 'LuluStream Import', href: '/admin/posts/lulu-import' },
   { label: 'Streamtape Import', href: '/admin/posts/streamtape-import' },
   { label: 'Categories', href: '/admin/categories' },
-  { label: 'Forums', href: '/admin/forums' },
+  { label: 'Groups', href: '/admin/forums' },
   { label: 'Reports', href: '/admin/reports' },
   { label: 'Analytics', href: '/admin/analytics' },
   { label: 'Settings', href: '/admin/settings' },

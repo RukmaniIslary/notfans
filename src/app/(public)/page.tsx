@@ -8,12 +8,21 @@ export const revalidate = 60;
 export const dynamic = 'force-dynamic';
 
 async function getData() {
-  const [latest, trending, featured, mostViewed, categories] = await Promise.all([
+  const [latest, trending, featured, mostViewed, categories, forumGroups] = await Promise.all([
     prisma.post.findMany({ where: { status: 'PUBLISHED' }, orderBy: { publishedAt: 'desc' }, take: 12, include: { category: { select: { name: true, slug: true } } } }),
     prisma.post.findMany({ where: { status: 'PUBLISHED' }, orderBy: { clicks: 'desc' }, take: 8, include: { category: { select: { name: true, slug: true } } } }),
     prisma.post.findMany({ where: { status: 'PUBLISHED', isFeatured: true }, orderBy: { publishedAt: 'desc' }, take: 6, include: { category: { select: { name: true, slug: true } } } }),
     prisma.post.findMany({ where: { status: 'PUBLISHED' }, orderBy: { views: 'desc' }, take: 8, include: { category: { select: { name: true, slug: true } } } }),
     prisma.category.findMany({ orderBy: [{ order: 'asc' }, { name: 'asc' }], include: { _count: { select: { posts: { where: { status: 'PUBLISHED' } } } } } }),
+    prisma.forumGroup.findMany({
+      orderBy: { order: 'asc' },
+      include: {
+        forums: {
+          orderBy: { order: 'asc' },
+          include: { _count: { select: { posts: { where: { status: 'PUBLISHED' } } } } },
+        },
+      },
+    }),
   ]);
 
   // Fetch up to 60 posts for hero - mixed random spread across all content
@@ -32,7 +41,7 @@ async function getData() {
     [heroPosts[i], heroPosts[j]] = [heroPosts[j], heroPosts[i]];
   }
 
-  return { latest, trending, featured, mostViewed, categories, heroPosts };
+  return { latest, trending, featured, mostViewed, categories, heroPosts, forumGroups };
 }
 
 function SectionHead({ title, href }: { title: string; href?: string }) {
@@ -45,7 +54,7 @@ function SectionHead({ title, href }: { title: string; href?: string }) {
 }
 
 export default async function HomePage() {
-  const { latest, trending, featured, mostViewed, categories, heroPosts } = await getData();
+  const { latest, trending, featured, mostViewed, categories, heroPosts, forumGroups } = await getData();
 
   return (
     <div style={{ background: '#f7f7f7', minHeight: '100vh' }}>
@@ -125,6 +134,53 @@ export default async function HomePage() {
             <Link href="/admin/login" className="btn-primary">Admin Login</Link>
           </div>
         )}
+
+        {/* Groups */}
+        {forumGroups.length > 0 && (
+          <div style={{ marginBottom: 52 }}>
+            <SectionHead title="Groups" href="/forums" />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+              {forumGroups.map(group => (
+                <div key={group.id} style={{ border: '1px solid #e0e0e0', borderRadius: 12, overflow: 'hidden', background: '#fff' }}>
+                  <div style={{ background: 'linear-gradient(135deg,#1a73e8,#0d5fc4)', padding: '11px 18px', display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <span style={{ color: '#ff4444', fontSize: 16 }}>⊗</span>
+                    <span style={{ color: '#fff', fontWeight: 800, fontSize: 15 }}>{group.name}</span>
+                  </div>
+                  {group.forums.length === 0 ? (
+                    <div style={{ padding: '16px 20px', fontSize: 13, color: '#aaa' }}>No boards in this group yet.</div>
+                  ) : (
+                    group.forums.map((forum, i) => (
+                      <Link key={forum.id} href={`/forums/${forum.slug}`}
+                        style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '14px 18px', borderTop: i === 0 ? 'none' : '1px solid #f0f0f0', textDecoration: 'none', background: 'transparent' }}
+                        onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.background = '#f9f9f9'; }}
+                        onMouseLeave={e => { (e.currentTarget as HTMLAnchorElement).style.background = 'transparent'; }}>
+                        <div style={{ width: 54, height: 54, flexShrink: 0, borderRadius: 8, overflow: 'hidden', background: '#f0f0f0', border: '1px solid #e0e0e0' }}>
+                          {forum.imageUrl
+                            ? <img src={forum.imageUrl} alt={forum.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                            : <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#bbb" strokeWidth="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6M9 12h6M9 15h4"/></svg>
+                              </div>
+                          }
+                        </div>
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <div style={{ fontSize: 15, fontWeight: 700, color: '#1a1a2e', marginBottom: 2 }}>{forum.name}</div>
+                          {forum.description && <div style={{ fontSize: 12, color: '#777' }}>{forum.description}</div>}
+                        </div>
+                        <div style={{ textAlign: 'center', flexShrink: 0, minWidth: 56 }}>
+                          <div style={{ fontSize: 16, fontWeight: 800, color: '#111' }}>
+                            {forum._count.posts >= 1000 ? `${(forum._count.posts / 1000).toFixed(1)}k` : forum._count.posts}
+                          </div>
+                          <div style={{ fontSize: 10, color: '#aaa', fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5 }}>videos</div>
+                        </div>
+                      </Link>
+                    ))
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
       </div>
     </div>
   );
